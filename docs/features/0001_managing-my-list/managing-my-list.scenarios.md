@@ -39,7 +39,7 @@ Scenario: Taking a restaurant off my list
   And I acknowledge a confirmation dialog
   Then "Joe's Pizza" is off my list
   And its note is gone with it
-  And both experiences are gone with it
+  And both experiences are kept, and are there again if I put it back on my list
   And the restaurant itself stays in the system
 ```
 

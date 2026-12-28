@@ -7,6 +7,7 @@ erDiagram
     RESTAURANT ||--o{ LIST_ITEM : "appears on lists through"
     USER ||--o{ EXPERIENCE : "recorded"
     USER ||--o{ LIST : "manages"
+    EXPERIENCE ||--o{ PHOTO : "is pictured in"
     RESTAURANT ||--o{ EXPERIENCE : "was experienced on"
     USER
     REFRESH_TOKEN
@@ -14,6 +15,7 @@ erDiagram
     LIST_ITEM
     RESTAURANT
     EXPERIENCE
+    PHOTO
 ```
 
 ## Entities
@@ -21,6 +23,7 @@ erDiagram
 - **Experience** — one occasion of eating at a Restaurant, and what the owner thought of it.
 - **List** - one group of restaurants, managed by the list owner
 - **List item** — one Restaurant's place on one List, when the owner put it there, and whatever the owner wrote down about it. The thing a User adds and removes; the Restaurant itself is shared and outlives it.
+- **Photo** — one picture belonging to one Experience.
 - **Refresh token** — one device's standing permission to keep renewing a **Session** without signing in again. Not the token the API authenticates requests with — see **Session** in the glossary.
 - **Restaurant** — one wrapper for a Google Place, shared by every List that holds it. Nobody owns one.
 - **User** — one list owner: who they are, how they sign in, and the hashed credential they sign in with. The whole of identity in Shortlist; there is no second record behind it.
@@ -102,12 +105,22 @@ A Restaurant represents one Google Place, and there is one row per Place for the
 | recorded at | UTC timestamp                                          | no       | When the owner wrote it down, which is not necessarily when it happened. |
 | updated at  | UTC timestamp                                          | no       |                                                                          |
 
+### Photo
+
+| Attribute  | Semantic type                  | Optional | Meaning                                                                       |
+| ---------- | ------------------------------ | -------- | ----------------------------------------------------------------------------- |
+| id         | identifier (bigint, generated) | no       |                                                                               |
+| experience | reference (Experience)         | no       | Which Experience it belongs to.                                               |
+| image      | JPEG file                      | no       | The picture, at most 2000 pixels on its longest side. Held in object storage. |
+| added at   | UTC timestamp                  | no       | When the owner saved it to the Experience.                                    |
+
 ## Identity
 
 - **User** — its email, case- and whitespace-insensitive
 - **List** - its name, scoped per user
 - **Refresh token** — its `token` value, which is globally unique because it is random and long enough not to collide
 - **Restaurant** — its google place id
+- **Photo** — none of its own. The same picture can be added twice, and is two Photos.
 - **List item** — its List and its Restaurant together. One List never holds the same Restaurant twice.
 
 ## Relationships
@@ -120,11 +133,16 @@ A Restaurant represents one Google Place, and there is one row per Place for the
 | Restaurant | List item     | one to many | A Restaurant on nobody's List has no List items, and is kept anyway. |
 | Restaurant | Experience    | one to many | An Experience happened at exactly one Restaurant.                    |
 | User       | Experience    | one to many | An Experience has exactly one owner.                                 |
+| Experience | Photo         | one to many | Up to 10, or none. A Photo belongs to exactly one Experience.        |
 
 ## Invariants
 
 - The default list is called "My List" and is created when the user is created
-- An Experience carries at least one of `rating`, `notes`, or `occurred_on`. All three absent is not an Experience.
+- An Experience carries at least one of `rating`, `notes`, `occurred_on`, or a Photo. All four absent is not an Experience.
+- An Experience has at most 10 Photos.
+- An Experience's Photos read in the order they were added.
+- An Experience and its Photos are saved together: either all of a change is kept or none of it is.
+- A Photo is seen, added and removed only by the owner of its Experience.
 - An Experience's `occurred_on` is never later than the day it is recorded. A future date is a typo rather than a booking.
 - An Experience's `occurred_on` may be earlier than the `added_at` of the owner's List item for that Restaurant. Recording an Experience that happened long before the Restaurant went on the List is normal.
 - A List holds a given Restaurant at most once. A second add is the rejection in `managing-my-list.scenarios.md`, not a second List item, and the note carried by the rejected add is discarded rather than written over the standing one.
@@ -166,9 +184,9 @@ Not stored.
 - A user can manage their lists
 - A user can add and remove list items, which is how a restaurant goes on and comes off their list.
 - Removing a list item destroys that row and nothing else, its note included. The Restaurant stands, and so do the owner's Experiences at it; putting the Restaurant back on the List starts with no note.
-- A user can manage their own experiences.
+- A user can manage their own experiences, and the photos on them.
 - A user owns their refresh tokens.
-- Deleting a User deletes their lists, list items, experiences, and refresh tokens.
+- Deleting a User deletes their lists, list items, experiences, photos, and refresh tokens.
 - Nothing in the application deletes a User. Removing somebody means an administrator doing it by hand.
 
 ## History and retention

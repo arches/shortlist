@@ -19,6 +19,8 @@ This is not the dependency list. Nothing here arrived as a dependency of somethi
 | Unit and component tests       | vitest           |         |                                                             |
 | Package manager                | pnpm             |         |                                                             |
 | Maps                           | Google Maps API  |         | Via @vis.gl/react-google-maps                               |
+| Photo resizing                 | Canvas API       |         | In the browser, before upload                               |
+| HEIC conversion                | heic-to          |         | Loaded only when a HEIC photo is picked                     |
 | Links to Google Maps           | Google Maps URLs |         | Plain `<a target="_blank">` to trigger mobile link handlers |
 
 ## Backend
@@ -37,7 +39,8 @@ This is not the dependency list. Nothing here arrived as a dependency of somethi
 | Package manager           | Bundler                  |         |                                                                                                  |
 | Configuration and secrets | Environment variables    |         | Read through `ENV.fetch`. Rails encrypted credentials are not used — see **Naming** below        |
 | HTTP Client               | Net::HTTP                |         |                                                                                                  |
-| S3 Client                 | aws-sdk-s3               |         | Use S3 tooling for Tigris access                                                                 |
+| S3 Client                 | aws-sdk-s3               |         | Called directly for database backups, and by Active Storage for photos                           |
+| File uploads              | Active Storage           |         | Photos. Tigris when deployed, local disk in development and test                                 |
 
 ## Backend - Testing
 

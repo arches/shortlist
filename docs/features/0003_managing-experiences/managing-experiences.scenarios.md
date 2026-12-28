@@ -6,7 +6,7 @@
 
 **Status:** draft.
 
-An experience needs either a rating, a note, or a date. All three are optional individually because the reasons to write each one down are different: a score, something worth remembering, and when it happened. All three absent is not an experience.
+An experience needs a rating, a note, a date, or a photo. All four are optional individually because the reasons for each are different: a score, something worth remembering, when it happened, and what it looked like. All four absent is not an experience.
 
 There is no rating of a restaurant, only of one experience, so nothing here averages anything. A restaurant with a 2 and a 5 shows a 2 and a 5.
 
@@ -184,7 +184,7 @@ Same day, so the tie breaks on which was written down later. This exists to sett
 ```gherkin
 Scenario: Recording an experience with nothing in it
   Given "Lilia" is on my list
-  When I try to record an experience with no rating, no note and no date
+  When I try to record an experience with no rating, no note, no date and no photos
   Then it is rejected as empty
   And "Lilia" still does not read as visited
 ```
@@ -263,7 +263,6 @@ Scenario: Managing experiences while signed out
 - **Recovering a removed experience.** It is destroyed, so there is nothing to restore.
 - **Reaching the experiences of a restaurant that is off my list.** `managing-my-list.scenarios.md` covers that, and it is the same open question.
 - An overall rating, average or ranking across a restaurant's experiences, or across the list.
-- Photos or attachments on an experience.
 - Anybody else seeing an experience, or an owner sharing one. Lists are not shared.
 
 <!-- alloy: scenario -->

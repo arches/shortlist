@@ -80,6 +80,7 @@ user: User {
 
 shortlist: "Shortlist\n\nCollects user information about restaurant experiences\nand presents it back to them later.\nAuthenticates its own list owners." {
   class: subject
+  width: 1000
 }
 
 database: "PostgreSQL\nRelational database\n\nHolds all application data, including the hashed\ncredentials list owners sign in with" {
@@ -87,7 +88,7 @@ database: "PostgreSQL\nRelational database\n\nHolds all application data, includ
 }
 backups: "Fly.io Backup Runner\n\nDedicated Fly.io machine pulling and storing db backups"
 
-tigris: "Fly.io Tigris\nOperational File Storage\n\nStores the database backups" {
+tigris: "Fly.io Tigris\nObject storage\n\nHolds experience photos and the database backups" {
   class: external
 }
 
@@ -103,11 +104,11 @@ fly: "Fly.io\nAPI and frontend hosting\n\nRuns the API as a single always-on con
   class: external
 }
 
-user -> shortlist: Restaurant entries and experience notes {class: flow}
+user -> shortlist: "Restaurant entries,\nexperience notes and photos" {class: flow}
 shortlist -> user: Experience details {class: flow}
 user -> shortlist: Their location, when they share it {class: flow}
 google-places-api -> shortlist: Restaurant details {class: flow}
-google-maps -> shortlist: Map tiles and functionality {class: flow}
+google-maps -> shortlist: "Map tiles\nand functionality" {class: flow}
 shortlist -> google-maps: Restaurant to open {class: flow}
 user -> shortlist: Email and password, at sign-in {class: flow}
 shortlist -> user: A session that keeps the list open {class: flow}
@@ -115,5 +116,7 @@ shortlist -> database: Store application data and credential hashes {class: flow
 database -> shortlist: Retrieve application data {class: flow}
 database -> backups: Snapshot {class: flow}
 backups -> tigris: Snapshot {class: flow}
+shortlist -> tigris: Photos to keep {class: flow}
+tigris -> shortlist: Photos to show {class: flow}
 shortlist -> user: Delivers the frontend to the user's browser {class: flow}
 fly -> shortlist: Runs the API container, which also serves the frontend {class: platform}
