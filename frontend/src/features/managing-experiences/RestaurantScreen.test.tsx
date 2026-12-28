@@ -74,6 +74,21 @@ describe("a restaurant's own screen", () => {
     expect(await screen.findByText("Italian · not visited")).toBeInTheDocument();
   });
 
+  // The wireframe draws "+ Record an experience" between the list note and the
+  // experiences.
+  it("offers Record an experience under the list note and above the experiences", async () => {
+    listIs([joes]);
+
+    renderApp("/restaurants/4");
+
+    const record = await screen.findByRole("button", { name: "Record an experience" });
+    const note = screen.getByRole("heading", { name: "List note" });
+    const experiences = screen.getByRole("heading", { name: "Experiences" });
+
+    expect(note.compareDocumentPosition(record)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+    expect(record.compareDocumentPosition(experiences)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+  });
+
   // The wireframe's "‹ My list".
   it("goes back to the list", async () => {
     listIs([joes]);

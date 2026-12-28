@@ -60,18 +60,11 @@ export function RestaurantScreen({ restaurantId }: { restaurantId: number }) {
       {restaurant && (
         <>
           {/*
-            The wireframe heads the screen with the name and its subtitle, and
-            puts "+ Record an experience" beside them.
+            The wireframe heads the screen with the name and its subtitle.
           */}
-          <header className="mb-6 flex items-start justify-between gap-4">
-            <div className="min-w-0">
-              <h1 className="text-2xl font-semibold tracking-tight">{restaurant.name}</h1>
-              <p className="text-muted-foreground text-sm">{subtitleOf(restaurant)}</p>
-            </div>
-
-            <Button className="shrink-0" onClick={() => setRecording(true)}>
-              Record an experience
-            </Button>
+          <header className="mb-6">
+            <h1 className="text-2xl font-semibold tracking-tight">{restaurant.name}</h1>
+            <p className="text-muted-foreground text-sm">{subtitleOf(restaurant)}</p>
           </header>
 
           {/*
@@ -80,6 +73,14 @@ export function RestaurantScreen({ restaurantId }: { restaurantId: number }) {
             the owner thought of the meals, which is the order they happened in.
           */}
           <ListNote restaurant={restaurant} />
+
+          {/*
+            The wireframe draws "+ Record an experience" under the list note, at
+            the left, directly above the experiences it adds to.
+          */}
+          <Button className="mb-6" onClick={() => setRecording(true)}>
+            Record an experience
+          </Button>
 
           <RecordExperienceDialog
             restaurant={restaurant}
