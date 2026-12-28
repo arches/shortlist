@@ -5,6 +5,7 @@ module Api
     # it — managing-my-list.scenarios.md, "Taking a restaurant off my list that
     # I have visited" — and this scope is what makes that true without a branch.
     include RestaurantScope
+    include PhotoLinks
 
     # managing-experiences.scenarios.md, "Changing an experience that is not
     # mine": reported as not found, and theirs is unchanged. It answers another
@@ -23,7 +24,7 @@ module Api
     # settled here rather than in the browser, so every reader of this list sees
     # the one order managing-experiences.scenarios.md specifies.
     def index
-      render json: my_experiences.most_recent_first
+      render json: my_experiences.most_recent_first.includes(photos: { image_attachment: :blob })
     end
 
     # An experience needs one of a rating, a note, a date or a photo, and nothing

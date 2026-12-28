@@ -39,6 +39,13 @@ class Photo < ApplicationRecord
 
   after_destroy_commit :destroy_the_stored_file
 
+  # shortlist.deployment.md: a photo is shown from where it is stored, through a
+  # link the API signs. The link is made afresh each time and is good for one
+  # hour, so it is never something to keep.
+  def as_json(_options = nil)
+    { "id" => id, "url" => image.url }
+  end
+
   private
     def set_added_at
       self.added_at ||= Time.current

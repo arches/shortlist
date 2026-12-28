@@ -67,6 +67,16 @@ Rails.application.routes.draw do
     end
   end
 
+  # shortlist.stack.md: photos are kept on local disk in development and test,
+  # where there is no Tigris to show them from. This stands in for it, and
+  # checks the same kind of signed, expiring link. Under /api because that is
+  # what the frontend's dev server forwards here. The name is the one Active
+  # Storage looks for.
+  if Rails.env.local?
+    get "/api/photo-files/:encoded_key/*filename",
+      to: "active_storage/disk#show", as: :rails_disk_service
+  end
+
   # shortlist.deployment.md: the app machine serves the built frontend as well as
   # the API, so a path the API does not claim is the frontend's. Its routes are
   # real URLs — a signed-out owner is redirected to /sign-in, and a restaurant's

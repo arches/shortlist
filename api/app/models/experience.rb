@@ -38,12 +38,13 @@ class Experience < ApplicationRecord
   # shortlist.stack.md: no serializer library. Where a response differs from the
   # row, an as_json override on the model.
   #
-  # The one difference is the rating. shortlist.data.md holds it as a decimal
+  # The photos come with it, in the order they were added. The rating is sent as
+  # a number: shortlist.data.md holds it as a decimal
   # because half-stars are a number and arithmetic over them stays obvious — but
   # a BigDecimal serializes as the string "4.5", which would hand the frontend a
   # string to parse back into the number the data model already calls it.
   def as_json(options = nil)
-    super(options).merge("rating" => rating&.to_f)
+    super(options).merge("rating" => rating&.to_f, "photos" => photos.as_json)
   end
 
   private
