@@ -10,6 +10,11 @@ module PhotoHelpers
     StringIO.new(header + frame + ("\0".b * padding) + [ 0xFFD9 ].pack("n"))
   end
 
+  # The same, as a browser sends it.
+  def uploaded(io, name: "photo.jpg", type: "image/jpeg")
+    Rack::Test::UploadedFile.new(io, type, original_filename: name)
+  end
+
   # Every stored file, by key. The test environment keeps them on local disk.
   def stored_files
     Dir.glob(File.join(ActiveStorage::Blob.service.root, "**/*")).select { |path| File.file?(path) }

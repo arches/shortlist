@@ -16,6 +16,19 @@ module Api
     # question about Ruby constant lookup.
     EXPERIENCE_NOT_FOUND = "No such experience is at that restaurant.".freeze
 
+    # adding-photos-to-an-experience.scenarios.md, "Reaching for a photo that is
+    # not mine": reported as not found, and theirs is unchanged.
+    PHOTO_NOT_FOUND = "No such photo is on that experience.".freeze
+
+    # adding-photos-to-an-experience.scenarios.md: a failed upload saves nothing.
+    # 503 because nothing was wrong with the request, and sending it again is the
+    # right thing to do.
+    NOT_SAVED = "This was not saved. Try again.".freeze
+
+    rescue_from Photo::NotStored do
+      render_error(NOT_SAVED, status: :service_unavailable)
+    end
+
     before_action :authenticate_owner!
     before_action :find_restaurant
     before_action :find_experience, only: [ :update, :destroy ]
@@ -35,9 +48,9 @@ module Api
     # The owner comes from the scope rather than from the request, so there is no
     # way to record one against somebody else.
     def create
-      experience = my_experiences.new(experience_params)
+      experience = my_experiences.new
 
-      if experience.save
+      if save_with_photos(experience)
         render json: experience, status: :created
       else
         render_invalid(experience)
@@ -51,11 +64,20 @@ module Api
     # the moment of recording, it is reachable in two steps by anybody who
     # writes a rating and then deletes it. Nothing extra enforces that — the
     # model validates on both, which is the point of putting it there.
+    #
+    # Locked, so two saves at once cannot each find room for a tenth photo.
     def update
-      if @experience.update(experience_params)
-        render json: @experience
-      else
-        render_invalid(@experience)
+      @experience.with_lock do
+        removed = photos_to_remove
+        next render_error(PHOTO_NOT_FOUND, status: :not_found) if removed.nil?
+
+        removed.each(&:mark_for_destruction)
+
+        if save_with_photos(@experience)
+          render json: @experience
+        else
+          render_invalid(@experience)
+        end
       end
     end
 
@@ -90,14 +112,41 @@ module Api
         render_error(EXPERIENCE_NOT_FOUND, status: :not_found) if @experience.nil?
       end
 
-      # The three the owner sets. restaurant comes from the path, user from the
-      # scope, recorded_at from the model, and nothing sets updated_at.
+      # shortlist.data.md, Invariants: an Experience and its Photos are saved
+      # together, so the new ones are built onto it and it is saved once.
+      def save_with_photos(experience)
+        Array(photo_params[:photos]).each { |file| experience.photos.build(file: file) }
+
+        experience.update(experience_params)
+      end
+
+      # The photos of this experience the request asks to remove, or nil when it
+      # names one that is not among them — another owner's, or nobody's.
+      def photos_to_remove
+        ids = Array(photo_params[:removed_photo_ids]).map(&:to_s).uniq
+        found = @experience.photos.load.select { |photo| ids.include?(photo.id.to_s) }
+
+        found if found.size == ids.size
+      end
+
+      # What the owner sets, besides the photos. restaurant comes from the path,
+      # user from the scope, recorded_at from the model, and nothing sets
+      # updated_at.
       #
-      # fetch rather than expect: all three are optional on their own, so an
+      # fetch rather than expect: every one is optional on its own, so an
       # experience with nothing in it has to reach the model to be turned away.
       # "It is rejected as empty" names that invariant, not a missing parameter.
+      #
+      # A request carrying photos is a form rather than JSON, and a form has no
+      # null: a cleared note arrives as an empty one and means the same.
       def experience_params
-        params.fetch(:experience, {}).permit(:rating, :notes, :occurred_on)
+        params.fetch(:experience, {}).permit(:rating, :notes, :occurred_on).tap do |attributes|
+          attributes[:notes] = attributes[:notes].presence if attributes.key?(:notes)
+        end
+      end
+
+      def photo_params
+        params.fetch(:experience, {}).permit(photos: [], removed_photo_ids: [])
       end
   end
 end

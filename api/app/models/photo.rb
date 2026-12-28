@@ -11,6 +11,9 @@ class Photo < ApplicationRecord
   # original is theirs and is not kept.
   FILENAME = "photo.jpg".freeze
 
+  # Storage could not take the file, for whatever reason it had.
+  NotStored = Class.new(StandardError)
+
   belongs_to :experience, inverse_of: :photos
 
   # Ahead of the attachment, which is destroyed with the Photo and takes with it
@@ -22,7 +25,13 @@ class Photo < ApplicationRecord
   has_one_attached :image, dependent: false
 
   # The picture as it was uploaded, until it is stored.
-  attr_accessor :file
+  attr_reader :file
+
+  # An uploaded file arrives wrapped in what the browser said about it. Only the
+  # file itself is of interest.
+  def file=(upload)
+    @file = upload.respond_to?(:tempfile) ? upload.tempfile : upload
+  end
 
   before_validation :set_added_at, on: :create
 
@@ -73,6 +82,9 @@ class Photo < ApplicationRecord
       self.image = ActiveStorage::Blob.create_and_upload!(
         key: @stored_key, io: file, filename: FILENAME, content_type: "image/jpeg", identify: false
       )
+    rescue StandardError => error
+      logger.error("Photo file #{@stored_key} was not stored: #{error.message}")
+      raise NotStored
     end
 
     def delete_the_file_just_stored

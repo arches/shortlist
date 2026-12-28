@@ -80,7 +80,7 @@ RSpec.describe Photo do
         upload.call(*arguments, **options)
       end
 
-      expect { new_experience.save }.to raise_error(Errno::ECONNRESET)
+      expect { new_experience.save }.to raise_error(Photo::NotStored)
       expect(uploads).to eq(2)
       expect(Experience.where.not(id: experience.id)).to be_empty
       expect(described_class.count).to eq(0)
