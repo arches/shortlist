@@ -104,6 +104,7 @@ RSpec.describe "The deployment configuration" do
       expect(makefile).to include("APP := $(PREFIX)-$(ENVIRONMENT)")
       expect(makefile).to include("DATABASE_APP := $(PREFIX)-db-$(ENVIRONMENT)")
       expect(makefile).to include("BUCKET := $(PREFIX)-db-backups-$(ENVIRONMENT)")
+      expect(makefile).to include("PHOTO_BUCKET := $(PREFIX)-photos-$(ENVIRONMENT)")
     end
 
     # A misspelled environment would otherwise create a stray app beside the real

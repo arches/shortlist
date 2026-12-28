@@ -24,8 +24,8 @@ RUN_FRONTEND := $(COMPOSE) run --rm --no-deps frontend
 .PHONY: help up down build test test-api test-frontend lint lint-api lint-frontend \
 	typecheck migrate console shell shell-frontend user clean \
 	check-environment provision provision-registry provision-app \
-	provision-database-app provision-database provision-bucket provision-backup \
-	backup-retention certificate secrets database-secrets
+	provision-database-app provision-database provision-bucket \
+	provision-photo-bucket provision-backup backup-retention certificate secrets database-secrets
 
 help: ## List the targets
 	@grep -hE '^[a-z][a-z-]*:.*?## ' $(MAKEFILE_LIST) \
@@ -96,17 +96,19 @@ clean: ## Stop everything and discard the database volume
 #   1. make database-secrets ENVIRONMENT=staging SECRETS_FILE=~/secrets/staging-db.env
 #   2. make secrets          ENVIRONMENT=staging SECRETS_FILE=~/secrets/staging.env
 #   3. make provision        ENVIRONMENT=staging
-#   4. push to main, and let the pipeline deploy
-#   5. make provision-backup ENVIRONMENT=staging
-#   6. make backup-retention ENVIRONMENT=staging
-#   7. make certificate      ENVIRONMENT=staging DOMAIN=...   (optional)
+#   4. make provision-photo-bucket ENVIRONMENT=staging, then step 2 again with
+#      the credentials it prints
+#   5. push to main, and let the pipeline deploy
+#   6. make provision-backup ENVIRONMENT=staging
+#   7. make backup-retention ENVIRONMENT=staging
+#   8. make certificate      ENVIRONMENT=staging DOMAIN=...   (optional)
 #
 # A secret has to have an app to live in, so steps 1 and 2 create the app they
 # set secrets on. That is why they come before step 3 rather than after it: the
 # Postgres machine reads its password at startup, so the secret has to be there
 # before the machine is created.
 #
-# Steps 5 to 7 come after a deploy. The backup machine runs the app's image,
+# Steps 6 to 8 come after a deploy. The backup machine runs the app's image,
 # which does not exist in the registry until the pipeline has pushed it once;
 # the retention rule is applied by a machine in the environment; and a
 # certificate is for a domain that resolves to a running app.
@@ -129,6 +131,7 @@ PREFIX := arches-shortlist
 APP := $(PREFIX)-$(ENVIRONMENT)
 DATABASE_APP := $(PREFIX)-db-$(ENVIRONMENT)
 BUCKET := $(PREFIX)-db-backups-$(ENVIRONMENT)
+PHOTO_BUCKET := $(PREFIX)-photos-$(ENVIRONMENT)
 
 # shortlist.deployment.md: the registry is a Fly app that holds images only and
 # runs nothing. Both environments pull from it, so it belongs to the
@@ -195,6 +198,22 @@ provision-bucket: check-environment ## Create this environment's Tigris backup b
 	@echo "Fly injects this bucket's credentials into $(APP) as secrets."
 	@echo "Apply its retention rule once the app is deployed:"
 	@echo "  make backup-retention ENVIRONMENT=$(ENVIRONMENT)"
+
+# shortlist.deployment.md: photos have a bucket of their own, private, whose
+# credentials are set by hand. Created in the organization rather than on the
+# app, so flyctl prints the credentials instead of writing them over the backup
+# bucket's. It prints them once, which is why this is not part of `provision`:
+# somebody has to be there to copy them.
+provision-photo-bucket: check-environment ## Create this environment's Tigris photo bucket, and print its credentials once
+	@if flyctl storage list --org $(ORG) | grep -q $(PHOTO_BUCKET); then \
+		echo "$(PHOTO_BUCKET) exists already"; \
+	else \
+		flyctl storage create --name $(PHOTO_BUCKET) --org $(ORG) --yes && \
+		echo "Put the key and secret above in a file, under these names:" && \
+		echo "  SHORTLIST_PHOTOS_ACCESS_KEY_ID=..." && \
+		echo "  SHORTLIST_PHOTOS_SECRET_ACCESS_KEY=..." && \
+		echo "and set them: make secrets ENVIRONMENT=$(ENVIRONMENT) SECRETS_FILE=..."; \
+	fi
 
 # Separate from `provision`, because it runs the app's image: until the pipeline
 # has pushed that image once, there is nothing for this machine to run.
