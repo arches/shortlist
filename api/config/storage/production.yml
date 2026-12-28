@@ -1,0 +1,16 @@
+# shortlist.deployment.md: each hosted environment has a private Tigris bucket
+# for photos, apart from the backup bucket and reached with credentials of its
+# own. The bucket's name comes from fly.<env>.toml and the credentials are
+# secrets set by hand. RAILS_ENV is production in Staging too, so this one file
+# answers for both and names neither.
+#
+# The endpoint and region are given here rather than left to the AWS_ variables
+# Fly injects, which belong to the backup bucket.
+
+tigris:
+  service: S3
+  bucket: <%= ENV.fetch("SHORTLIST_PHOTOS_BUCKET") %>
+  access_key_id: <%= ENV.fetch("SHORTLIST_PHOTOS_ACCESS_KEY_ID") %>
+  secret_access_key: <%= ENV.fetch("SHORTLIST_PHOTOS_SECRET_ACCESS_KEY") %>
+  endpoint: https://fly.storage.tigris.dev
+  region: auto

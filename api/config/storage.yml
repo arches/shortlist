@@ -1,0 +1,12 @@
+# shortlist.stack.md: photos go through Active Storage, onto local disk in
+# development and test. Where Shortlist is deployed they go to Tigris, which is
+# config/storage/production.yml — a file of its own, because Rails evaluates
+# every entry in the one it reads and nothing local has a bucket to name.
+
+local:
+  service: Disk
+  root: <%= Rails.root.join("storage") %>
+
+test:
+  service: Disk
+  root: <%= Rails.root.join("tmp/storage") %>

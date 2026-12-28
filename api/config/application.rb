@@ -5,7 +5,7 @@ require "rails"
 require "active_model/railtie"
 require "active_job/railtie"
 require "active_record/railtie"
-# require "active_storage/engine"
+require "active_storage/engine"
 require "action_controller/railtie"
 # require "action_mailer/railtie"
 # require "action_mailbox/engine"
@@ -46,6 +46,20 @@ module Shortlist
     # Middleware like session, flash, cookies can be added back manually.
     # Skip views, helpers and assets when generating a new resource.
     config.api_only = true
+
+    # shortlist.deployment.md: the browser uploads photos to the API and is shown
+    # them through links the API signs, each good for one hour. Active Storage's
+    # own endpoints are therefore not drawn: they would accept an upload from
+    # anybody, signed in or not.
+    config.active_storage.draw_routes = false
+    config.active_storage.service_urls_expire_in = 1.hour
+
+    # docs/adr/0002-photo-storage.md: the API does no image processing. Photos
+    # arrive shrunk and converted, so there is nothing to resize or analyze.
+    config.active_storage.variant_processor = :disabled
+    config.active_storage.track_variants = false
+    config.active_storage.analyzers = []
+    config.active_storage.previewers = []
 
     # Production forces SSL, and an http-to-https redirect is not the 200 Fly's
     # health check asks for, so an exempt path is what keeps a healthy machine

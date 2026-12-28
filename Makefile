@@ -216,11 +216,14 @@ provision-photo-bucket: check-environment ## Create this environment's Tigris ph
 	fi
 
 # Separate from `provision`, because it runs the app's image: until the pipeline
-# has pushed that image once, there is nothing for this machine to run.
+# has pushed that image once, there is nothing for this machine to run. It boots
+# the whole app to run one script, and a machine created by hand reads no
+# fly.<env>.toml, so it is told the photo bucket's name here.
 provision-backup: check-environment ## Create the nightly backup machine, once the image is pushed
 	@flyctl machine list --app $(APP) | grep -q backup || \
 		flyctl machine run $(BACKUP_IMAGE) --app $(APP) --region $(REGION) \
-			--name backup --schedule daily $(POSTGRES_VM) bin/backup
+			--name backup --schedule daily $(POSTGRES_VM) \
+			--env SHORTLIST_PHOTOS_BUCKET=$(PHOTO_BUCKET) bin/backup
 
 backup-retention: check-environment ## Apply the backup retention rule, once the app is deployed
 	flyctl ssh console --app $(APP) --command "bin/rails shortlist:backups:retention"

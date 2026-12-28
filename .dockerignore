@@ -8,6 +8,7 @@
 frontend/dist
 api/.bundle
 api/log
+api/storage
 api/tmp
 api/public/assets
 api/frontend

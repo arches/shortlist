@@ -66,6 +66,13 @@ RSpec.describe "The deployment configuration" do
         expect(config.read[/^app = "(.+)"$/, 1]).to eq("#{PREFIX}-#{environment}")
       end
 
+      # shortlist.deployment.md: photos have a bucket of their own, because the
+      # backup bucket's retention rule expires everything in it.
+      it "keeps photos in this environment's own photo bucket" do
+        expect(config.read[/^\s*SHORTLIST_PHOTOS_BUCKET = "(.+)"$/, 1])
+          .to eq("#{PREFIX}-photos-#{environment}")
+      end
+
       # Drift between the two is silent and total: the path answers, the check
       # asks for another one, and every machine reads as unhealthy.
       it "checks the health path the application answers" do

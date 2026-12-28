@@ -28,6 +28,8 @@ primary_region = "lax"
   # DATABASE_URL, which carries the database password.
   RAILS_ENV = "production"
   RAILS_LOG_LEVEL = "info"
+  # The bucket photos are kept in. Its credentials are secrets, set by hand.
+  SHORTLIST_PHOTOS_BUCKET = "arches-shortlist-photos-production"
 
 [http_service]
   # config/puma.rb reads PORT and defaults to 3000. One service for both halves:

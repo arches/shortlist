@@ -18,6 +18,16 @@ Rails.application.configure do
   # Enable serving of images, stylesheets, and JavaScripts from an asset server.
   # config.asset_host = "http://assets.example.com"
 
+  # shortlist.stack.md: photos are kept in Tigris when deployed.
+  config.active_storage.service = :tigris
+
+  # Asked for here as well as in config/storage/production.yml, which is not read
+  # until the app loads its models. The release command never gets that far, so
+  # without this a missing setting would pass it and stop the machine that
+  # replaces the running one.
+  %w[ SHORTLIST_PHOTOS_BUCKET SHORTLIST_PHOTOS_ACCESS_KEY_ID SHORTLIST_PHOTOS_SECRET_ACCESS_KEY ]
+    .each { |name| ENV.fetch(name) }
+
   # Assume all access to the app is happening through a SSL-terminating reverse proxy.
   config.assume_ssl = true
 

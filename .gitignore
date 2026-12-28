@@ -12,6 +12,7 @@ docs/ASSUMPTIONS.md
 /api/.bundle/
 /api/log/*
 !/api/log/.keep
+/api/storage/
 /api/tmp/*
 !/api/tmp/.keep
 !/api/tmp/pids/.keep
