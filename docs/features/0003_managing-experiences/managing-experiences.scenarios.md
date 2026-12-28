@@ -55,6 +55,32 @@ A note with no rating and a rating with no note are both complete experiences.
 The note on an experience is what the owner thought after eating. The note on a list item is why the restaurant is on the list in the first place. Writing one never touches the other.
 
 ```gherkin
+Scenario Outline: Seeing what a rating means as I choose it
+  Given I am recording an experience at "Lilia"
+  When I choose a rating of <rating>
+  Then I see "<meaning>" under the stars
+
+  Examples:
+    | rating | meaning                               |
+    | 1      | Won't return                          |
+    | 1.5    | Avoid if possible                     |
+    | 2      | Avoid if possible                     |
+    | 3      | Won't seek it out but happy to return |
+    | 4      | Worth going back                      |
+    | 5      | Standout favorite                     |
+```
+
+The same meaning shows when I change an experience, starting with the rating it already has.
+
+```gherkin
+Scenario: Clearing a rating I had chosen
+  Given I am recording an experience at "Lilia"
+  And I have chosen a rating of 4
+  When I clear the rating
+  Then the line under the stars tells me how to give a half-star
+```
+
+```gherkin
 Scenario: Going back
   Given I recorded an experience at "Joe's Pizza" rated 3, on 2026-05-02
   When I record another there rated 4, on 2026-10-20

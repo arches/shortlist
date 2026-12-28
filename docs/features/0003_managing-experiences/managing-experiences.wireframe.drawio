@@ -214,7 +214,7 @@
                 <mxCell id="c64" value="Clear  ✕" style="text;html=1;strokeColor=none;fillColor=none;align=right;verticalAlign=middle;fontSize=11;fontColor=#1f5c8b;fontStyle=1;" parent="1" vertex="1">
                     <mxGeometry x="1041" y="223" width="61" height="19" as="geometry"/>
                 </mxCell>
-                <mxCell id="c65" value="Click the left half of a star for a half star. Clear leaves it with no rating at all." style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontSize=11;fontColor=#444444;fontStyle=0;" parent="1" vertex="1">
+                <mxCell id="c65" value="Worth going back" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontSize=11;fontColor=#444444;fontStyle=0;" parent="1" vertex="1">
                     <mxGeometry x="618" y="257" width="569" height="19" as="geometry"/>
                 </mxCell>
                 <mxCell id="c66" value="WHEN" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontSize=11;fontColor=#666666;fontStyle=1;" parent="1" vertex="1">
@@ -316,7 +316,7 @@
                 <mxCell id="c98" value="1" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontSize=13;fontColor=#111111;fontStyle=1;" parent="1" vertex="1">
                     <mxGeometry x="326" y="826" width="16" height="22" as="geometry"/>
                 </mxCell>
-                <mxCell id="c99" value="the lowest there is" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontSize=11;fontColor=#444444;fontStyle=0;" parent="1" vertex="1">
+                <mxCell id="c99" value="Won't return" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontSize=11;fontColor=#444444;fontStyle=0;" parent="1" vertex="1">
                     <mxGeometry x="326" y="848" width="133" height="19" as="geometry"/>
                 </mxCell>
                 <mxCell id="c100" value="★" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;fontSize=20;fontColor=#c77700;fontStyle=0;" parent="1" vertex="1">
@@ -343,7 +343,7 @@
                 <mxCell id="c107" value="2.5" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontSize=13;fontColor=#111111;fontStyle=1;" parent="1" vertex="1">
                     <mxGeometry x="584" y="826" width="31" height="22" as="geometry"/>
                 </mxCell>
-                <mxCell id="c108" value="half steps all the way up" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontSize=11;fontColor=#444444;fontStyle=0;" parent="1" vertex="1">
+                <mxCell id="c108" value="Won't seek it out but happy to return" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontSize=11;fontColor=#444444;fontStyle=0;" parent="1" vertex="1">
                     <mxGeometry x="584" y="848" width="173" height="19" as="geometry"/>
                 </mxCell>
                 <mxCell id="c109" value="★" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;fontSize=20;fontColor=#c77700;fontStyle=0;" parent="1" vertex="1">
@@ -364,7 +364,7 @@
                 <mxCell id="c114" value="5" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontSize=13;fontColor=#111111;fontStyle=1;" parent="1" vertex="1">
                     <mxGeometry x="842" y="826" width="16" height="22" as="geometry"/>
                 </mxCell>
-                <mxCell id="c115" value="the top" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontSize=11;fontColor=#444444;fontStyle=0;" parent="1" vertex="1">
+                <mxCell id="c115" value="Standout favorite" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontSize=11;fontColor=#444444;fontStyle=0;" parent="1" vertex="1">
                     <mxGeometry x="842" y="848" width="54" height="19" as="geometry"/>
                 </mxCell>
                 <mxCell id="c116" style="endArrow=none;html=1;strokeColor=#999999;strokeWidth=1;" parent="1" edge="1">

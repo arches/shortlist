@@ -80,14 +80,14 @@ A Restaurant represents one Google Place, and there is one row per Place for the
 
 ### List item
 
-| Attribute  | Semantic type                  | Optional | Meaning                                         |
-| ---------- | ------------------------------ | -------- | ----------------------------------------------- |
-| id         | identifier (bigint, generated) | no       |                                                 |
-| list       | reference (List)               | no       | Which List holds it.                            |
-| restaurant | reference (Restaurant)         | no       | Which Restaurant it puts on that List.          |
+| Attribute  | Semantic type                  | Optional | Meaning                                                   |
+| ---------- | ------------------------------ | -------- | --------------------------------------------------------- |
+| id         | identifier (bigint, generated) | no       |                                                           |
+| list       | reference (List)               | no       | Which List holds it.                                      |
+| restaurant | reference (Restaurant)         | no       | Which Restaurant it puts on that List.                    |
 | note       | long text, trimmed             | yes      | Why this Restaurant is on the List, in the owner's words. |
-| added at   | UTC timestamp                  | no       | When the owner put this Restaurant on the List. |
-| updated at | UTC timestamp                  | no       |                                                 |
+| added at   | UTC timestamp                  | no       | When the owner put this Restaurant on the List.           |
+| updated at | UTC timestamp                  | no       |                                                           |
 
 ### Experience
 
@@ -139,6 +139,16 @@ A Restaurant represents one Google Place, and there is one row per Place for the
 ## Enumerations
 
 **Experience rating** — exactly one of `1`, `1.5`, `2`, `2.5`, `3`, `3.5`, `4`, `4.5`, `5`. Nine values, no zero, and can be empty.
+
+Each value has a meaning, and a half-star takes the meaning of the whole star above it:
+
+| Rating     | Meaning                               |
+| ---------- | ------------------------------------- |
+| `1`        | Won't return                          |
+| `1.5`, `2` | Avoid if possible                     |
+| `2.5`, `3` | Won't seek it out but happy to return |
+| `3.5`, `4` | Worth going back                      |
+| `4.5`, `5` | Standout favorite                     |
 
 Intentionally held as a decimal rather than an enumerated type, because half-stars are a number and arithmetic over them stays obvious.
 
