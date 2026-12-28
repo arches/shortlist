@@ -10,6 +10,7 @@ import {
 
 import { ExperienceForm } from "./ExperienceForm";
 import { useRecordExperience } from "./queries";
+import { refusalOf } from "./refusal";
 
 interface RecordExperienceDialogProps {
   restaurant: Restaurant;
@@ -57,6 +58,7 @@ export function RecordExperienceDialog({
         <ExperienceForm
           submitLabel="Save"
           attributeErrors={attributeErrors}
+          refusal={refusalOf(record.error)}
           pending={record.isPending}
           onSubmit={submit}
           onCancel={close}

@@ -9,6 +9,7 @@ import {
 
 import { ExperienceForm } from "./ExperienceForm";
 import { useChangeExperience } from "./queries";
+import { refusalOf } from "./refusal";
 
 interface ChangeExperienceDialogProps {
   restaurantId: number;
@@ -72,6 +73,7 @@ export function ChangeExperienceDialog({
             experience={experience}
             submitLabel="Save"
             attributeErrors={attributeErrors}
+            refusal={refusalOf(change.error)}
             pending={change.isPending}
             onSubmit={submit}
             onCancel={close}

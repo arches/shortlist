@@ -15,6 +15,8 @@ export interface ExperienceFormProps {
   experience?: Experience | undefined;
   submitLabel: string;
   attributeErrors?: Record<string, string[]>;
+  // Why the last save did not happen, when it is about no one field.
+  refusal?: string | undefined;
   pending?: boolean;
   onSubmit: (draft: ExperienceDraft) => void;
   onCancel: () => void;
@@ -41,6 +43,7 @@ export function ExperienceForm({
   experience,
   submitLabel,
   attributeErrors = {},
+  refusal,
   pending = false,
   onSubmit,
   onCancel,
@@ -153,6 +156,12 @@ export function ExperienceForm({
           {message}
         </p>
       ))}
+
+      {refusal !== undefined && (
+        <p role="alert" className="text-destructive text-sm">
+          {refusal}
+        </p>
+      )}
 
       <div className="flex justify-end gap-2">
         <Button type="button" variant="ghost" onClick={onCancel}>

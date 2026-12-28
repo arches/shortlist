@@ -46,7 +46,7 @@ async function add(picked: File[]) {
   await userEvent.upload(inTheDialog().getByLabelText(/Photos/), picked, { applyAccept: false });
 }
 
-async function sentPhotos(fetchMock: Mock, method: string) {
+function sentPhotos(fetchMock: Mock, method: string) {
   const form = lastRequestWith(fetchMock, method).body as FormData;
 
   return form.getAll("experience[photos][]").length;
@@ -155,6 +155,34 @@ describe("photos in the experience form", () => {
       expect(inTheDialog().getByRole("button", { name: "Save" })).toBeEnabled();
     });
 
+    // Scenario: Losing my connection while saving
+    it.each([
+      ["the connection drops", () => Promise.reject(new TypeError("Failed to fetch"))],
+      ["the photos cannot be stored", () => Promise.resolve(respond(503, { error: "Try again." }))],
+      [
+        "something in between answers with a page",
+        () => Promise.resolve({ ok: false, status: 502, text: () => Promise.resolve("<html>") }),
+      ],
+    ])("says it was not saved and keeps everything when %s", async (_, answer) => {
+      await userEvent.click(inTheDialog().getByRole("radio", { name: "4.5 stars" }));
+      await add(files("mafaldini.jpg", "tiramisu.jpg"));
+      await waitFor(() => expect(photosShown()).toHaveLength(2));
+
+      fetchMock.mockImplementationOnce(answer);
+      await userEvent.click(inTheDialog().getByRole("button", { name: "Save" }));
+
+      expect(
+        await inTheDialog().findByText("This was not saved. Check your connection and try again."),
+      ).toBeInTheDocument();
+      expect(photosShown()).toHaveLength(2);
+      expect(inTheDialog().getByRole("radio", { name: "4.5 stars" })).toBeChecked();
+
+      // "Still there to save again", and saving again sends all of it.
+      await save();
+      await waitFor(() => expect(requestsWith(fetchMock, "POST")).toHaveLength(2));
+      expect(sentPhotos(fetchMock, "POST")).toBe(2);
+    });
+
     it("shows what the API says is wrong with the photos", async () => {
       await add(files("mafaldini.jpg"));
       await waitFor(() => expect(photosShown()).toHaveLength(1));
@@ -191,7 +219,7 @@ describe("photos in the experience form", () => {
       await waitFor(() => expect(requestsWith(fetchMock, "PATCH")).toHaveLength(1));
       const form = lastRequestWith(fetchMock, "PATCH").body as FormData;
       expect(form.getAll("experience[removed_photo_ids][]")).toEqual(["2"]);
-      expect(await sentPhotos(fetchMock, "PATCH")).toBe(1);
+      expect(sentPhotos(fetchMock, "PATCH")).toBe(1);
     });
 
     it("sends only the id of a photo I took away", async () => {
