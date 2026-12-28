@@ -10,9 +10,8 @@ interface RatingInputProps {
 // values, and no way to express 0, 3.7 or 5.5 — the three things the scenarios
 // reject. A slider or a number field would let the owner type all three."
 //
-// So the nine are the control. Each star carries two of them: "Click the left
-// half of a star for a half star" — the left half of the third star is 2.5 and
-// its right half is 3. No rating is the default, and it is not a score of
+// So the nine are the control. Each star carries two of them: "Left half of the
+// star → 2.5", "Right half of the star → 3". No rating is the default, and it is not a score of
 // nought, which is why Clear is a separate act rather than a tenth value.
 //
 // The wireframe specifies the mouse and nothing else. Drawn as nine radios
@@ -57,8 +56,8 @@ export function RatingInput({ value, onChange }: RatingInputProps) {
       <div className="flex text-xl leading-none">
         {STAR_POSITIONS.map((position) => {
           // The values this star carries: the half-step into it and the whole
-          // of it. The first star carries only 1, because 1 is "the lowest
-          // there is" and what sits below it is no rating, not a half of one.
+          // of it. The first star carries only 1, because 1 is the lowest
+          // of the nine and what sits below it is no rating, not a half of one.
           const carried = RATINGS.filter(
             (rating) => rating > position - 1 && rating <= position,
           );
@@ -89,8 +88,8 @@ export function RatingInput({ value, onChange }: RatingInputProps) {
       <span className="text-sm tabular-nums">{ratingReads(value)}</span>
 
       {/*
-        "Clear leaves it with no rating at all." Offered only once there is
-        something to clear, as the restaurant form does with its own fields.
+        Clearing leaves no rating at all. Offered only once there is something
+        to clear, as the restaurant form does with its own fields.
       */}
       {value !== null && (
         <button

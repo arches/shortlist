@@ -28,3 +28,18 @@ export function fillOf(rating: number | null, position: number): StarFill {
 export function ratingReads(rating: number | null): string {
   return rating === null ? "No rating" : String(rating);
 }
+
+// shortlist.data.md, Enumerations: "Each value has a meaning, and a half-star
+// takes the meaning of the whole star above it". So five meanings cover the
+// nine, and a rating rounds up to find its own.
+const MEANINGS: Record<number, string> = {
+  1: "Won't return",
+  2: "Avoid if possible",
+  3: "Won't seek it out but happy to return",
+  4: "Worth going back",
+  5: "Standout favorite",
+};
+
+export function meaningOf(rating: number): string | undefined {
+  return MEANINGS[Math.ceil(rating)];
+}

@@ -7,6 +7,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 
 import { RatingInput } from "./RatingInput";
+import { meaningOf } from "./rating";
 
 export interface ExperienceFormProps {
   experience?: Experience | undefined;
@@ -68,8 +69,16 @@ export function ExperienceForm({
 
         <RatingInput value={rating} onChange={setRating} />
 
-        <p className="text-muted-foreground text-xs">
-          Click the left half of a star for a half star. Clear leaves it with no rating at all.
+        {/*
+          The wireframe draws the rating's meaning under the stars, and clearing
+          the rating leaves a line that "tells me how to give a half-star". One
+          line that is always there, so choosing a rating moves nothing below it.
+
+          The hint's wording, its showing before a first choice, and the change
+          being announced are assumptions — see ASSUMPTIONS.md.
+        */}
+        <p aria-live="polite" className="text-muted-foreground text-xs">
+          {rating === null ? "Click the left half of a star for a half star." : meaningOf(rating)}
         </p>
 
         {attributeErrors.rating?.map((message) => (

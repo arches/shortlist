@@ -67,6 +67,14 @@ describe("changing an experience", () => {
       .toHaveValue("The mafaldini is the whole reason to come");
   });
 
+  // "The same meaning shows when I change an experience, starting with the rating
+  // it already has."
+  it("opens saying what the rating it already has means", async () => {
+    await openEditFor(mafaldini);
+
+    expect(inTheDialog().getByText("Standout favorite")).toBeInTheDocument();
+  });
+
   // Scenario: Correcting a rating I regret — "Then that experience shows a
   // rating of 5, and its note is unchanged."
   it("sends the new rating and leaves the note alone", async () => {

@@ -87,6 +87,29 @@ describe("recording an experience", () => {
     });
   });
 
+  // Scenario Outline: Seeing what a rating means as I choose it. The nine are
+  // held in rating.test.ts; this is that the one chosen is what the form shows.
+  it("says what the rating I chose means", async () => {
+    await openTheDialog();
+
+    await userEvent.click(inTheDialog().getByRole("radio", { name: "1.5 stars" }));
+
+    expect(inTheDialog().getByText("Avoid if possible")).toBeInTheDocument();
+  });
+
+  // Scenario: Clearing a rating I had chosen
+  it("goes back to saying how to give a half-star when I clear the rating", async () => {
+    await openTheDialog();
+
+    await userEvent.click(inTheDialog().getByRole("radio", { name: "4 stars" }));
+    expect(inTheDialog().queryByText(/left half of a star/)).not.toBeInTheDocument();
+
+    await userEvent.click(inTheDialog().getByRole("button", { name: "Clear rating" }));
+
+    expect(inTheDialog().getByText(/left half of a star/)).toBeInTheDocument();
+    expect(inTheDialog().queryByText("Worth going back")).not.toBeInTheDocument();
+  });
+
   // Scenario: Recording a rating and nothing else
   it("sends a rating with no date and no note", async () => {
     await openTheDialog();

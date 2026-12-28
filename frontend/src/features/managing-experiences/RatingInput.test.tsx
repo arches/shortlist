@@ -101,7 +101,7 @@ describe("picking a rating", () => {
     });
   });
 
-  // "Clear leaves it with no rating at all."
+  // Scenario: Clearing a rating I had chosen
   describe("clearing", () => {
     it("goes back to no rating", async () => {
       const onChange = vi.fn();
