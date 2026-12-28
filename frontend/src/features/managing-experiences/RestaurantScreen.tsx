@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 
 import { useRestaurants } from "@/features/managing-my-list/queries";
 import { TakeOffListDialog } from "@/features/managing-my-list/TakeOffListDialog";
+import { OpenInGoogleMaps } from "@/features/opening-a-restaurant-in-google-maps/OpenInGoogleMaps";
 import { SessionEnded } from "@/session/session";
 
 import { ExperienceList } from "./ExperienceList";
@@ -60,11 +61,15 @@ export function RestaurantScreen({ restaurantId }: { restaurantId: number }) {
       {restaurant && (
         <>
           {/*
-            The wireframe heads the screen with the name and its subtitle.
+            The wireframe heads the screen with the name and its subtitle, and
+            draws "Open in Google Maps ↗" at the right of the subtitle's line.
           */}
           <header className="mb-6">
             <h1 className="text-2xl font-semibold tracking-tight">{restaurant.name}</h1>
-            <p className="text-muted-foreground text-sm">{subtitleOf(restaurant)}</p>
+            <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+              <p className="text-muted-foreground text-sm">{subtitleOf(restaurant)}</p>
+              <OpenInGoogleMaps restaurant={restaurant} />
+            </div>
           </header>
 
           {/*

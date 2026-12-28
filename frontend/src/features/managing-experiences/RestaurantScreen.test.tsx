@@ -74,6 +74,22 @@ describe("a restaurant's own screen", () => {
     expect(await screen.findByText("Italian · not visited")).toBeInTheDocument();
   });
 
+  // Scenario: Opening a restaurant in Google Maps. A new tab is what leaves
+  // "Shortlist still open on Joe's Pizza when I come back". Whether a phone
+  // hands the link to the Google Maps app is the phone's doing, so what is held
+  // here is the plain link it needs.
+  it("opens the restaurant in Google Maps, in a tab of its own", async () => {
+    listIs([{ ...joes, google_place_id: "ChIJ-joes" }]);
+
+    renderApp("/restaurants/4");
+
+    const link = await screen.findByRole("link", { name: "Open in Google Maps" });
+    const url = new URL(link.getAttribute("href") ?? "");
+
+    expect(url.searchParams.get("query_place_id")).toBe("ChIJ-joes");
+    expect(link).toHaveAttribute("target", "_blank");
+  });
+
   // The wireframe draws "+ Record an experience" between the list note and the
   // experiences.
   it("offers Record an experience under the list note and above the experiences", async () => {
