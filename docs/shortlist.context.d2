@@ -7,7 +7,7 @@
 
 vars: {
   d2-config: {
-    layout-engine: dagre
+    layout-engine: elk
     theme-id: 0
     pad: 24
   }
@@ -95,7 +95,7 @@ google-places-api: "Google Places API\n\nSource for canonical restaurant details
   class: external
 }
 
-google-maps: "Google Maps\n\nMap views" {
+google-maps: "Google Maps\n\nMap views and restaurant pages" {
   class: external
 }
 
@@ -108,6 +108,7 @@ shortlist -> user: Experience details {class: flow}
 user -> shortlist: Their location, when they share it {class: flow}
 google-places-api -> shortlist: Restaurant details {class: flow}
 google-maps -> shortlist: Map tiles and functionality {class: flow}
+shortlist -> google-maps: Restaurant to open {class: flow}
 user -> shortlist: Email and password, at sign-in {class: flow}
 shortlist -> user: A session that keeps the list open {class: flow}
 shortlist -> database: Store application data and credential hashes {class: flow}

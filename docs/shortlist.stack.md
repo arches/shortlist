@@ -6,19 +6,20 @@ This is not the dependency list. Nothing here arrived as a dependency of somethi
 
 ## Frontend
 
-| Category                       | Selection       | Version | Decision                                     |
-| ------------------------------ | --------------- | ------- | -------------------------------------------- |
-| Language                       | TypeScript      |         |                                              |
-| UI framework                   | React           | 19      |                                              |
-| Build tool and dev server      | Vite            |         |                                              |
-| Routing                        | TanStack Router |         | Code-based route definitions, not file-based |
-| Server state and data fetching | TanStack Query  |         |                                              |
-| UI components                  | shadcn/ui       |         |                                              |
-| Styling                        | Tailwind CSS    | 4       |                                              |
-| Linting                        | oxlint          |         |                                              |
-| Unit and component tests       | vitest          |         |                                              |
-| Package manager                | pnpm            |         |                                              |
-| Maps                           | Google Maps API |         | Via @vis.gl/react-google-maps                |
+| Category                       | Selection        | Version | Decision                                                    |
+| ------------------------------ | ---------------- | ------- | ----------------------------------------------------------- |
+| Language                       | TypeScript       |         |                                                             |
+| UI framework                   | React            | 19      |                                                             |
+| Build tool and dev server      | Vite             |         |                                                             |
+| Routing                        | TanStack Router  |         | Code-based route definitions, not file-based                |
+| Server state and data fetching | TanStack Query   |         |                                                             |
+| UI components                  | shadcn/ui        |         |                                                             |
+| Styling                        | Tailwind CSS     | 4       |                                                             |
+| Linting                        | oxlint           |         |                                                             |
+| Unit and component tests       | vitest           |         |                                                             |
+| Package manager                | pnpm             |         |                                                             |
+| Maps                           | Google Maps API  |         | Via @vis.gl/react-google-maps                               |
+| Links to Google Maps           | Google Maps URLs |         | Plain `<a target="_blank">` to trigger mobile link handlers |
 
 ## Backend
 
