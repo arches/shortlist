@@ -7,6 +7,15 @@ class Experience < ApplicationRecord
   belongs_to :restaurant
   belongs_to :user
 
+  # shortlist.data.md, Invariants: at most 10 Photos, read in the order they were
+  # added, and saved together with the Experience. autosave is what makes it one
+  # save: photos marked for removal go, new ones are kept, or nothing changes.
+  # Validated below rather than here, so a refusal is about "photos".
+  MOST_PHOTOS = 10
+
+  has_many :photos, -> { order(:added_at, :id) },
+    inverse_of: :experience, dependent: :destroy, autosave: true, validate: false
+
   # managing-experiences.scenarios.md, "Reading a restaurant's experiences back":
   # most recent first, by the day it happened. "Where an undated experience sits"
   # puts the ones carrying no date at the end, and "Two experiences on one day,
@@ -22,6 +31,8 @@ class Experience < ApplicationRecord
   validates :rating, inclusion: { in: RATINGS }, allow_nil: true
 
   validate :says_something
+  validate :holds_no_more_photos_than_it_can
+  validate :every_new_photo_can_be_kept
   validate :occurred_on_or_before_the_day_it_was_recorded
 
   # shortlist.stack.md: no serializer library. Where a response differs from the
@@ -41,11 +52,28 @@ class Experience < ApplicationRecord
     end
 
     # shortlist.data.md, Invariants: an Experience carries at least one of
-    # rating, notes or occurred_on. All three absent is not an Experience.
+    # rating, notes, occurred_on or a Photo. All four absent is not an Experience.
     def says_something
-      return if rating.present? || notes.present? || occurred_on.present?
+      return if rating.present? || notes.present? || occurred_on.present? || remaining_photos.any?
 
-      errors.add(:base, "needs a rating, a note or a date")
+      errors.add(:base, "needs a rating, a note, a date or a photo")
+    end
+
+    def holds_no_more_photos_than_it_can
+      return if remaining_photos.size <= MOST_PHOTOS
+
+      errors.add(:photos, "cannot number more than #{MOST_PHOTOS} on one experience")
+    end
+
+    def every_new_photo_can_be_kept
+      photos.select(&:new_record?).reject(&:valid?)
+        .flat_map { |photo| photo.errors[:image] }.uniq
+        .each { |message| errors.add(:photos, message) }
+    end
+
+    # What the Experience will hold once this save is done.
+    def remaining_photos
+      photos.reject(&:marked_for_destruction?)
     end
 
     # occurred_on is never later than the day it is recorded. A future date is a

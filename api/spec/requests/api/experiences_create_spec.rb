@@ -151,7 +151,7 @@ RSpec.describe "POST /api/restaurants/:restaurant_id/experiences" do
       record_experience(lilia, rating: nil, notes: nil, occurred_on: nil)
 
       expect(response).to have_http_status(:unprocessable_content)
-      expect(response.parsed_body["errors"]["base"]).to include("needs a rating, a note or a date")
+      expect(response.parsed_body["errors"]["base"]).to include("needs a rating, a note, a date or a photo")
       expect(lilia.reload.visited_by?(owner)).to be(false)
     end
 
@@ -163,7 +163,7 @@ RSpec.describe "POST /api/restaurants/:restaurant_id/experiences" do
       post "/api/restaurants/#{lilia.id}/experiences", headers: headers_for(owner), as: :json
 
       expect(response).to have_http_status(:unprocessable_content)
-      expect(response.parsed_body["errors"]["base"]).to include("needs a rating, a note or a date")
+      expect(response.parsed_body["errors"]["base"]).to include("needs a rating, a note, a date or a photo")
     end
 
     # Whitespace is not something worth remembering.

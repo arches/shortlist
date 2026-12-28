@@ -87,7 +87,7 @@ RSpec.describe "PATCH /api/restaurants/:restaurant_id/experiences/:id" do
       change_experience(experience, { rating: nil })
 
       expect(response).to have_http_status(:unprocessable_content)
-      expect(response.parsed_body["errors"]["base"]).to include("needs a rating, a note or a date")
+      expect(response.parsed_body["errors"]["base"]).to include("needs a rating, a note, a date or a photo")
       expect(experience.reload.rating.to_f).to eq(4.5)
     end
 

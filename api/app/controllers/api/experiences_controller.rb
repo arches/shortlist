@@ -27,10 +27,10 @@ module Api
       render json: @restaurant.experiences.most_recent_first
     end
 
-    # An experience needs one of a rating, a note or a date, and nothing else.
-    # All three are optional individually because the three reasons to write one
-    # down are different — a score, something worth remembering, and when it
-    # happened — and an owner rarely has all three to hand.
+    # An experience needs one of a rating, a note, a date or a photo, and nothing
+    # else. All four are optional individually because the reasons to write one
+    # down are different — a score, something worth remembering, when it
+    # happened, and what it looked like.
     #
     # The owner comes from the scope rather than from the request. An
     # Experience's owner is the same User as its Restaurant's owner, and

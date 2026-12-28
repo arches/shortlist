@@ -29,9 +29,9 @@ RSpec.describe Experience do
   end
 
   # shortlist.data.md, Invariants: an Experience carries at least one of rating,
-  # notes or occurred_on. All three absent is not an Experience.
+  # notes, occurred_on or a Photo. All four absent is not an Experience.
   describe "saying something" do
-    it "rejects an Experience with no rating, no notes and no date" do
+    it "rejects an Experience with no rating, no notes, no date and no photos" do
       experience = build(:experience, restaurant: restaurant, user: owner,
         rating: nil, notes: nil, occurred_on: nil)
 
@@ -52,6 +52,60 @@ RSpec.describe Experience do
     it "accepts an Experience that carries only a date" do
       expect(build(:experience, restaurant: restaurant, user: owner,
         rating: nil, notes: nil)).to be_valid
+    end
+
+    it "accepts an Experience that carries only a photo" do
+      experience = build(:experience, restaurant: restaurant, user: owner,
+        rating: nil, notes: nil, occurred_on: nil)
+      experience.photos.build(file: jpeg)
+
+      expect(experience).to be_valid
+    end
+
+    it "rejects removing the only photo of an Experience that says nothing else" do
+      experience = create(:experience, restaurant: restaurant, user: owner)
+      create(:photo, experience: experience)
+      experience.reload.photos.each(&:mark_for_destruction)
+
+      expect(experience.update(rating: nil, notes: nil, occurred_on: nil)).to be(false)
+      expect(experience.errors[:base]).to be_present
+      expect(Photo.count).to eq(1)
+    end
+  end
+
+  # shortlist.data.md, Invariants: an Experience has at most 10 Photos, and they
+  # read in the order they were added.
+  describe "photos" do
+    let(:experience) { create(:experience, restaurant: restaurant, user: owner) }
+
+    it "holds ten" do
+      10.times { experience.photos.build(file: jpeg) }
+
+      expect(experience.save).to be(true)
+      expect(experience.reload.photos.size).to eq(10)
+    end
+
+    it "rejects an eleventh" do
+      11.times { experience.photos.build(file: jpeg) }
+
+      expect(experience).not_to be_valid
+      expect(experience.errors[:photos]).to be_present
+    end
+
+    it "makes room for a new photo when one is removed in the same save" do
+      create_list(:photo, 10, experience: experience)
+      experience.reload.photos.to_a.first.mark_for_destruction
+      experience.photos.build(file: jpeg)
+
+      expect(experience.save).to be(true)
+      expect(experience.reload.photos.size).to eq(10)
+    end
+
+    it "read in the order they were added" do
+      second = create(:photo, experience: experience, added_at: 1.hour.ago)
+      first = create(:photo, experience: experience, added_at: 2.hours.ago)
+
+      expect(experience.reload.photos).to eq([ first, second ])
     end
   end
 

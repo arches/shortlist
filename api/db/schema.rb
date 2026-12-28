@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_27_000001) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_27_000002) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -66,6 +66,12 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_27_000001) do
     t.index ["user_id"], name: "index_lists_on_user_id"
   end
 
+  create_table "photos", force: :cascade do |t|
+    t.bigint "experience_id", null: false
+    t.datetime "added_at", null: false
+    t.index ["experience_id"], name: "index_photos_on_experience_id"
+  end
+
   create_table "refresh_tokens", force: :cascade do |t|
     t.bigint "user_id", null: false
     t.string "token", null: false
@@ -107,5 +113,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_27_000001) do
   add_foreign_key "list_items", "lists", on_delete: :cascade
   add_foreign_key "list_items", "restaurants"
   add_foreign_key "lists", "users", on_delete: :cascade
+  add_foreign_key "photos", "experiences"
   add_foreign_key "refresh_tokens", "users", on_delete: :cascade
 end

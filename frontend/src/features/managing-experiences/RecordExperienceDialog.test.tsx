@@ -200,10 +200,10 @@ describe("recording an experience", () => {
 
     await userEvent.click(inTheDialog().getByRole("radio", { name: "4 stars" }));
 
-    fetchMock.mockResolvedValueOnce(invalid({ base: ["needs a rating, a note or a date"] }));
+    fetchMock.mockResolvedValueOnce(invalid({ base: ["needs a rating, a note, a date or a photo"] }));
     await userEvent.click(inTheDialog().getByRole("button", { name: "Save" }));
 
-    expect(await screen.findByText("needs a rating, a note or a date")).toBeInTheDocument();
+    expect(await screen.findByText("needs a rating, a note, a date or a photo")).toBeInTheDocument();
     expect(screen.getByRole("dialog")).toBeInTheDocument();
   });
 
