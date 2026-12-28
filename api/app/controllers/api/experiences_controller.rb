@@ -7,10 +7,9 @@ module Api
     include RestaurantScope
 
     # managing-experiences.scenarios.md, "Changing an experience that is not
-    # mine": reported as not found, and theirs is unchanged. Reaching one means
-    # reaching its restaurant first, so another owner's experience is already
-    # out of reach before this message can be needed — what it answers is an
-    # experience id that belongs to some other restaurant of my own.
+    # mine": reported as not found, and theirs is unchanged. It answers another
+    # owner's experience at a restaurant we both have, and one of my own named
+    # under the wrong restaurant, in the same words.
     # Named apart from the restaurant refusal in RestaurantScope rather than
     # shadowing it, so which of the two a reader is looking at is never a
     # question about Ruby constant lookup.
@@ -24,7 +23,7 @@ module Api
     # settled here rather than in the browser, so every reader of this list sees
     # the one order managing-experiences.scenarios.md specifies.
     def index
-      render json: @restaurant.experiences.most_recent_first
+      render json: my_experiences.most_recent_first
     end
 
     # An experience needs one of a rating, a note, a date or a photo, and nothing
@@ -32,13 +31,10 @@ module Api
     # down are different — a score, something worth remembering, when it
     # happened, and what it looked like.
     #
-    # The owner comes from the scope rather than from the request. An
-    # Experience's owner is the same User as its Restaurant's owner, and
-    # @restaurant was found through this owner's own list, so there is no way to
-    # record one against somebody else.
+    # The owner comes from the scope rather than from the request, so there is no
+    # way to record one against somebody else.
     def create
-      experience = @restaurant.experiences.new(experience_params)
-      experience.user = current_owner
+      experience = my_experiences.new(experience_params)
 
       if experience.save
         render json: experience, status: :created
@@ -78,10 +74,17 @@ module Api
     end
 
     private
-      # Scoped through the restaurant, so an experience of another restaurant's
+      # A Restaurant is shared by every List that holds it, so reaching one is not
+      # reaching what everybody wrote about it. Everything here goes through this:
+      # the Experiences at that Restaurant which are the asking owner's.
+      def my_experiences
+        @restaurant.experiences_of(current_owner)
+      end
+
+      # An experience of another restaurant's, or of another owner's at this one,
       # cannot be reached by naming it here.
       def find_experience
-        @experience = @restaurant.experiences.find_by(id: params[:id])
+        @experience = my_experiences.find_by(id: params[:id])
 
         render_error(EXPERIENCE_NOT_FOUND, status: :not_found) if @experience.nil?
       end
