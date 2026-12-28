@@ -1,12 +1,14 @@
 import type { Experience } from "@/api/types";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
+import { PhotoStrip } from "@/features/adding-photos-to-an-experience/PhotoStrip";
 
 import { Stars } from "./Stars";
 import { formatDay, formatInstant } from "./dates";
 
 // managing-experiences.wireframe.drawio draws one row per experience: the
-// stars and the number, the day it happened on the right, and the note beneath.
+// stars and the number, the day it happened on the right, the note beneath, and
+// then any photos.
 // Each of the three optional attributes has its own absent-marker, because an
 // experience carrying only one of them is the ordinary case rather than a
 // degenerate one — "No date" with the day it was written down instead, and
@@ -43,6 +45,8 @@ export function ExperienceRow({ experience, onEdit, onRemove }: ExperienceRowPro
       <p className={experience.notes === null ? "text-muted-foreground text-sm" : "text-sm"}>
         {experience.notes ?? "No notes"}
       </p>
+
+      <PhotoStrip photos={experience.photos} />
 
       {/*
         The wireframe puts "Edit · Remove" at the foot of each row. An

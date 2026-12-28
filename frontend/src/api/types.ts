@@ -47,6 +47,13 @@ export interface Restaurant {
 // an as_json override on the model sends it as the number the data model calls
 // it. occurred_on is a plain date with no time and no zone in it; recorded_at
 // is a real instant.
+// shortlist.data.md: one picture belonging to one Experience. The url is a link
+// the API signs afresh each time it answers, good for one hour.
+export interface Photo {
+  id: number;
+  url: string;
+}
+
 export interface Experience {
   id: number;
   restaurant_id: number;
@@ -56,6 +63,8 @@ export interface Experience {
   occurred_on: string | null;
   recorded_at: string;
   updated_at: string;
+  // In the order they were added, which is the order they are shown in.
+  photos: Photo[];
 }
 
 // The three an owner sets. All three are optional individually, because the

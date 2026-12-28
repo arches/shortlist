@@ -1,4 +1,4 @@
-import type { Experience } from "@/api/types";
+import type { Experience, Photo } from "@/api/types";
 import type { Restaurant } from "@/api/types";
 import { aRestaurant } from "@/features/managing-my-list/testing";
 import { respond } from "@/test/http";
@@ -19,8 +19,14 @@ export function anExperience(attributes: Partial<Experience> = {}): Experience {
     occurred_on: null,
     recorded_at: "2026-10-20T18:00:00.000Z",
     updated_at: "2026-10-20T18:00:00.000Z",
+    photos: [],
     ...attributes,
   };
+}
+
+// A Photo as the API sends one: an id and a signed link.
+export function aPhoto(id: number): Photo {
+  return { id, url: `https://photos.test/${id}?signature=abc` };
 }
 
 // The two requests a restaurant's own screen makes: the list it finds the

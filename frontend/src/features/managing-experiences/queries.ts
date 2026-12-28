@@ -19,10 +19,17 @@ export function experiencesKey(restaurantId: number) {
 // The order comes from the API — most recent first by the day it happened,
 // undated last — so nothing here sorts anything. One order, settled in one
 // place.
+//
+// shortlist.deployment.md: the links to photos are good for one hour. A screen
+// left open would outlive them, so the list is read again before they run out.
+// See ASSUMPTIONS.md, "A screen left open past the hour a photo link lasts".
+export const PHOTO_LINKS_RENEWED_EVERY = 50 * 60 * 1000;
+
 export function useExperiences(restaurantId: number): UseQueryResult<Experience[]> {
   return useQuery({
     queryKey: experiencesKey(restaurantId),
     queryFn: () => authenticated<Experience[]>(`/restaurants/${restaurantId}/experiences`),
+    refetchInterval: PHOTO_LINKS_RENEWED_EVERY,
   });
 }
 
