@@ -67,14 +67,18 @@ export interface Experience {
   photos: Photo[];
 }
 
-// The three an owner sets. All three are optional individually, because the
-// three reasons to write an experience down are different — a score, something
-// worth remembering, and when it happened. All three absent is not an
+// What an owner sets. All four are optional individually, because the reasons to
+// write an experience down are different — a score, something worth remembering,
+// when it happened, and what it looked like. All four absent is not an
 // experience, which is the one rule that makes the others safe to leave
 // optional, and the API is what enforces it.
 export type ExperienceDraft = Partial<
   Pick<Experience, "rating" | "notes" | "occurred_on">
->;
+> & {
+  // New photos, already converted, and the ids of any being taken away.
+  photos?: Blob[];
+  removed_photo_ids?: number[];
+};
 
 // signing-in.scenarios.md: signing in returns two things, and renewal returns a
 // fresh pair of both.

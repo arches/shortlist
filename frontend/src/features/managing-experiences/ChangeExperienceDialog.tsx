@@ -57,7 +57,7 @@ export function ChangeExperienceDialog({
 
   return (
     <Dialog open={experience !== undefined} onOpenChange={(next) => !next && close()}>
-      <DialogContent>
+      <DialogContent className="max-h-[calc(100dvh-2rem)] overflow-y-auto">
         <DialogHeader>
           <DialogTitle>Edit an experience</DialogTitle>
         </DialogHeader>

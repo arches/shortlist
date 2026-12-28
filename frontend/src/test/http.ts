@@ -44,12 +44,13 @@ export function requestAt(fetchMock: Mock, index: number) {
   const call = fetchMock.mock.calls.at(index);
   if (!call) throw new Error(`fetch was not called ${index + 1} time(s)`);
 
-  const [path, init] = call as [string, { headers: Headers; body?: string }];
+  const [path, init] = call as [string, { headers: Headers; body?: string | FormData }];
 
   return {
     path,
     headers: init.headers,
-    body: init.body === undefined ? undefined : (JSON.parse(init.body) as unknown),
+    body:
+      typeof init.body === "string" ? (JSON.parse(init.body) as unknown) : (init.body as unknown),
   };
 }
 

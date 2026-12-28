@@ -5,6 +5,8 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
+import { PhotosField } from "@/features/adding-photos-to-an-experience/PhotosField";
+import { useFormPhotos } from "@/features/adding-photos-to-an-experience/formPhotos";
 
 import { RatingInput } from "./RatingInput";
 import { meaningOf } from "./rating";
@@ -18,16 +20,17 @@ export interface ExperienceFormProps {
   onCancel: () => void;
 }
 
-// managing-experiences.wireframe.drawio draws three fields, each labelled
-// optional: RATING, WHEN and NOTES. "At least one of the three. Save stays
-// disabled while all three are empty."
+// managing-experiences.wireframe.drawio draws four fields, each labelled
+// optional: RATING, WHEN, NOTES and PHOTOS. "At least one of the four. Save
+// stays disabled while all four are empty."
 //
 // That is the one rule that makes the others safe to leave optional, and it is
 // enforced on both sides: here so the owner is not invited to submit nothing,
 // and by the API because clearing the last thing an experience says is
 // reachable in two steps.
-export function saysSomething(draft: ExperienceDraft): boolean {
+export function saysSomething(draft: ExperienceDraft, photoCount: number): boolean {
   return (
+    photoCount > 0 ||
     draft.rating !== null ||
     (draft.notes !== null && draft.notes !== undefined) ||
     (draft.occurred_on !== null && draft.occurred_on !== undefined)
@@ -45,6 +48,7 @@ export function ExperienceForm({
   const [rating, setRating] = useState<number | null>(experience?.rating ?? null);
   const [occurredOn, setOccurredOn] = useState(experience?.occurred_on ?? "");
   const [notes, setNotes] = useState(experience?.notes ?? "");
+  const photos = useFormPhotos(experience?.photos ?? []);
 
   // An emptied field is sent as null, which is how the API hears "clear this" —
   // the same way the restaurant form says it. Clearing is a distinct act from
@@ -53,6 +57,8 @@ export function ExperienceForm({
     rating,
     occurred_on: occurredOn.length > 0 ? occurredOn : null,
     notes: notes.trim().length > 0 ? notes.trim() : null,
+    ...(photos.added.length > 0 && { photos: photos.added }),
+    ...(photos.removedIds.length > 0 && { removed_photo_ids: photos.removedIds }),
   };
 
   function submit(event: FormEvent) {
@@ -138,7 +144,9 @@ export function ExperienceForm({
         ))}
       </div>
 
-      <p className="text-muted-foreground text-xs">At least one of the three.</p>
+      <PhotosField field={photos} errors={attributeErrors.photos} disabled={pending} />
+
+      <p className="text-muted-foreground text-xs">At least one of the four.</p>
 
       {attributeErrors.base?.map((message) => (
         <p key={message} role="alert" className="text-destructive text-sm">
@@ -151,8 +159,14 @@ export function ExperienceForm({
           Cancel
         </Button>
 
-        {/* Save stays disabled while all three are empty. */}
-        <Button type="submit" disabled={pending || !saysSomething(draft)}>
+        {/*
+          Save stays disabled while all four are empty, and while photos are
+          still being prepared, or it would leave behind the ones on their way.
+        */}
+        <Button
+          type="submit"
+          disabled={pending || photos.preparing || !saysSomething(draft, photos.photos.length)}
+        >
           {submitLabel}
         </Button>
       </div>

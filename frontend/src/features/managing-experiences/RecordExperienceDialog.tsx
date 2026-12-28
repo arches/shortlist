@@ -48,7 +48,7 @@ export function RecordExperienceDialog({
 
   return (
     <Dialog open={open} onOpenChange={(next) => (next ? onOpenChange(true) : close())}>
-      <DialogContent>
+      <DialogContent className="max-h-[calc(100dvh-2rem)] overflow-y-auto">
         <DialogHeader>
           <DialogTitle>Record an experience</DialogTitle>
           <DialogDescription>{restaurant.name}</DialogDescription>

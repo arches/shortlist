@@ -53,11 +53,30 @@ function useExperienceMutation<Variables>(
   });
 }
 
+// JSON, as every other request is, unless there are photos to upload. Those need
+// a form, which holds text and files and nothing else: a cleared field goes as
+// an empty one, and the API reads the two alike.
+function bodyOf(draft: ExperienceDraft): unknown {
+  const { photos = [], ...rest } = draft;
+  if (photos.length === 0) return { experience: rest };
+
+  const form = new FormData();
+  form.set("experience[rating]", String(rest.rating ?? ""));
+  form.set("experience[notes]", rest.notes ?? "");
+  form.set("experience[occurred_on]", rest.occurred_on ?? "");
+  for (const id of rest.removed_photo_ids ?? []) {
+    form.append("experience[removed_photo_ids][]", String(id));
+  }
+  for (const photo of photos) form.append("experience[photos][]", photo, "photo.jpg");
+
+  return form;
+}
+
 export function useRecordExperience(restaurantId: number) {
   return useExperienceMutation(restaurantId, (draft: ExperienceDraft) =>
     authenticated<Experience>(`/restaurants/${restaurantId}/experiences`, {
       method: "POST",
-      body: { experience: draft },
+      body: bodyOf(draft),
     }),
   );
 }
@@ -68,7 +87,7 @@ export function useChangeExperience(restaurantId: number) {
     ({ id, draft }: { id: number; draft: ExperienceDraft }) =>
       authenticated<Experience>(`/restaurants/${restaurantId}/experiences/${id}`, {
         method: "PATCH",
-        body: { experience: draft },
+        body: bodyOf(draft),
       }),
   );
 }

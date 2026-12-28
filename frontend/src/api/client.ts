@@ -62,7 +62,10 @@ export async function request<T>(path: string, options: RequestOptions = {}): Pr
   const { method = "GET", body, accessToken } = options;
 
   const headers = new Headers();
-  if (body !== undefined) headers.set("Content-Type", "application/json");
+  // A form is what carries files. The browser names its content type itself,
+  // because only it knows the boundary it put between the parts.
+  const form = body instanceof FormData;
+  if (body !== undefined && !form) headers.set("Content-Type", "application/json");
   // The glossary rules out cookies — Shortlist sets none — so the access token
   // travels in the header.
   if (accessToken) headers.set("Authorization", `Bearer ${accessToken}`);
@@ -70,7 +73,7 @@ export async function request<T>(path: string, options: RequestOptions = {}): Pr
   const response = await fetch(`${API_ROOT}${path}`, {
     method,
     headers,
-    body: body === undefined ? undefined : JSON.stringify(body),
+    body: body === undefined ? undefined : form ? body : JSON.stringify(body),
   });
 
   // 204 carries nothing, which is what signing out and taking a restaurant off

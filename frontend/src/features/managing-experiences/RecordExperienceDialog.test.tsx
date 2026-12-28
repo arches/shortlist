@@ -138,7 +138,7 @@ describe("recording an experience", () => {
     });
   });
 
-  // "At least one of the three. Save stays disabled while all three are empty."
+  // "At least one of the four. Save stays disabled while all four are empty."
   describe("an experience with nothing in it", () => {
     it("cannot be saved", async () => {
       await openTheDialog();
